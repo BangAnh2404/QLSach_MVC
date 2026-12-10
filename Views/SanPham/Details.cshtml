@@ -1,0 +1,118 @@
+@model QLSach.Models.ChiTietSanPhamVM
+@{
+    var sp = Model.SanPham;
+    ViewBag.Title = sp.TenSP;
+    string noImg = Url.Content("~/Content/Images/no-image.svg");
+    var anh = new List<string>();
+    if (!string.IsNullOrEmpty(sp.AnhBia)) { anh.Add(sp.AnhBia); }
+    anh.AddRange(Model.HinhPhu.Select(h => h.TenFile));
+    string anhDau = anh.Count > 0 ? Url.Content("~/Content/Images/" + anh[0]) : noImg;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+        @foreach (var d in Model.DuongDan)
+        {
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home", new { MaDM = d.MaDM })">@d.TenDM</a></li>
+        }
+        <li class="breadcrumb-item active">@sp.TenSP</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="row g-4">
+            @* ===== Hình đại diện + nhiều hình ===== *@
+            <div class="col-md-5">
+                <img id="anhChinh" class="gallery-main mb-2" src="@anhDau" alt="@sp.TenSP" onerror="this.onerror = null; this.src = '@noImg'" />
+                @if (anh.Count > 1)
+                {
+                    <div class="d-flex gap-2 flex-wrap">
+                        @for (int i = 0; i < anh.Count; i++)
+                        {
+                            var url = Url.Content("~/Content/Images/" + anh[i]);
+                            <img src="@url" class="gallery-thumb @(i == 0 ? "on" : "")" alt="Hình @(i + 1)"
+                                 onclick="chonAnh(this)" onerror="this.style.display = 'none'" />
+                        }
+                    </div>
+                }
+            </div>
+
+            @* ===== Thông tin: chuỗi, số, n-n ===== *@
+            <div class="col-md-7">
+                <h1 class="h3">@sp.TenSP</h1>
+                <div class="price fs-3 mb-3" id="giaHienThi">@string.Format("{0:N0} ₫", sp.GiaBan)</div>
+
+                <table class="table table-sm table-borderless mb-3">
+                    <tr><th style="width:150px">Mã sách</th><td>@sp.MaSP</td></tr>
+                    <tr><th>Danh mục</th><td>@string.Join(" › ", Model.DuongDan.Select(d => d.TenDM))</td></tr>
+                    <tr><th>Tác giả</th><td>@(Model.TacGia.Any() ? string.Join(", ", Model.TacGia) : "Đang cập nhật")</td></tr>
+                    <tr><th>Nhà xuất bản</th><td>@(Model.NXB != null ? Model.NXB.TenNXB : "")</td></tr>
+                    <tr><th>Năm xuất bản</th><td>@sp.NamXuatBan</td></tr>
+                    <tr><th>Số trang</th><td>@sp.SoTrang</td></tr>
+                    <tr><th>Còn lại</th><td>@sp.SoLuongTon cuốn</td></tr>
+                </table>
+
+                @* ===== Tùy chọn giỏ hàng: loại bìa + số lượng ===== *@
+                @if (sp.SoLuongTon > 0)
+                {
+                    using (Html.BeginForm("Them", "GioHang", FormMethod.Post))
+                    {
+                        <input type="hidden" name="id" value="@sp.MaSP" />
+                        <div class="mb-3">
+                            <div class="fw-semibold mb-1">Loại bìa</div>
+                            @for (int i = 0; i < Model.LoaiBia.Count; i++)
+                            {
+                                var lb = Model.LoaiBia[i];
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="maLoaiBia" id="lb@(lb.MaLoaiBia)"
+                                           value="@lb.MaLoaiBia" data-phuthu="@((long)lb.PhuThu)" @(i == 0 ? "checked" : "") />
+                                    <label class="form-check-label" for="lb@(lb.MaLoaiBia)">
+                                        @lb.TenLoaiBia @if (lb.PhuThu > 0) { <text>(+@string.Format("{0:N0} ₫", lb.PhuThu))</text> }
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <input type="number" name="soLuong" value="1" min="1" max="@sp.SoLuongTon" class="form-control" style="width:90px" />
+                            <button type="submit" class="btn btn-warning"><i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng</button>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-secondary">Sách tạm hết hàng.</div>
+                }
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(sp.MoTa))
+        {
+            <hr />
+            <h2 class="h5">Mô tả</h2>
+            <p class="mb-0">@sp.MoTa</p>
+        }
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function chonAnh(el) {
+            document.getElementById('anhChinh').src = el.src;
+            document.querySelectorAll('.gallery-thumb').forEach(function (t) { t.classList.remove('on'); });
+            el.classList.add('on');
+        }
+        (function () {
+            var giaGoc = @((long)sp.GiaBan);
+            function capNhat() {
+                var r = document.querySelector('input[name=maLoaiBia]:checked');
+                if (!r) return;
+                var tong = giaGoc + parseInt(r.getAttribute('data-phuthu') || '0', 10);
+                document.getElementById('giaHienThi').textContent = tong.toLocaleString('vi-VN') + ' ₫';
+            }
+            document.querySelectorAll('input[name=maLoaiBia]').forEach(function (r) { r.addEventListener('change', capNhat); });
+            capNhat();
+        })();
+    </script>
+}

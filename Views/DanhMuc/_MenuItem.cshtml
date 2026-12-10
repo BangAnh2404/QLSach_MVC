@@ -1,0 +1,17 @@
+@model QLSach.Models.DanhMucNode
+@if (Model.Con.Any())
+{
+    <li class="dropdown-submenu">
+        <a class="dropdown-item" href="@Url.Action("Index", "Home", new { MaDM = Model.MaDM })">@Model.TenDM</a>
+        <ul class="dropdown-menu">
+            @foreach (var c in Model.Con)
+            {
+                @Html.Partial("_MenuItem", c)
+            }
+        </ul>
+    </li>
+}
+else
+{
+    <li><a class="dropdown-item" href="@Url.Action("Index", "Home", new { MaDM = Model.MaDM })">@Model.TenDM</a></li>
+}

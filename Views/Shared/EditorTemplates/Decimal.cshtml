@@ -1,0 +1,4 @@
+@{
+    var giaTri = Model == null ? "" : Convert.ToDecimal(Model).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+}
+@Html.TextBox("", giaTri, new { @class = "form-control", type = "number", step = "1000", min = "0" })

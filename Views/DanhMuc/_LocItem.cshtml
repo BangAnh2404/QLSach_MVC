@@ -1,0 +1,22 @@
+@model QLSach.Models.DanhMucNode
+@{
+    int? chon = ViewBag.MaDMChon;
+    string cls = chon == Model.MaDM ? "active" : "";
+    string href = Url.Action("Index", "Home", new { MaDM = Model.MaDM });
+}
+@if (Model.Con.Any())
+{
+    <details class="loc-node" @(Model.ChuaId(chon) ? "open" : "")>
+        <summary><a class="@cls" href="@href">@Model.TenDM</a></summary>
+        <div class="ms-3">
+            @foreach (var c in Model.Con)
+            {
+                @Html.Partial("_LocItem", c)
+            }
+        </div>
+    </details>
+}
+else
+{
+    <div class="loc-leaf"><a class="@cls" href="@href">@Model.TenDM</a></div>
+}

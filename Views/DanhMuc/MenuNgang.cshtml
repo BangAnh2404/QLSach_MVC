@@ -1,0 +1,22 @@
+@model List<QLSach.Models.DanhMucNode>
+@foreach (var n in Model)
+{
+    if (n.Con.Any())
+    {
+        <li class="nav-item dropdown menu-hover">
+            <a class="nav-link dropdown-toggle px-3" href="@Url.Action("Index", "Home", new { MaDM = n.MaDM })">@n.TenDM</a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item fw-semibold" href="@Url.Action("Index", "Home", new { MaDM = n.MaDM })">Tất cả @n.TenDM</a></li>
+                <li><hr class="dropdown-divider" /></li>
+                @foreach (var c in n.Con)
+                {
+                    @Html.Partial("_MenuItem", c)
+                }
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item"><a class="nav-link px-3" href="@Url.Action("Index", "Home", new { MaDM = n.MaDM })">@n.TenDM</a></li>
+    }
+}

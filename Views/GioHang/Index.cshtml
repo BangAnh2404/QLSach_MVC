@@ -1,0 +1,77 @@
+@model QLSach.Models.Cart
+@{
+    ViewBag.Title = "Giỏ hàng";
+    string noImg = Url.Content("~/Content/Images/no-image.svg");
+}
+<h1 class="h4 mb-3"><i class="bi bi-cart3"></i> Giỏ hàng của bạn</h1>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">Giỏ hàng đang trống. <a href="@Url.Action("Index", "Home")">Tiếp tục chọn sách</a>.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle bg-white shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Sách</th><th>Loại bìa</th><th class="text-end">Đơn giá</th>
+                    <th style="width:190px">Số lượng</th><th class="text-end">Thành tiền</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var it in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="@Url.Content("~/Content/Images/" + it.AnhBia)" width="48" height="64" style="object-fit:cover"
+                                     onerror="this.onerror = null; this.src = '@noImg'" />
+                                <a href="@Url.Action("Details", "SanPham", new { id = it.MaSP })">@it.TenSP</a>
+                            </div>
+                        </td>
+                        <td>@it.TenLoaiBia</td>
+                        <td class="text-end">@string.Format("{0:N0} ₫", it.DonGia)</td>
+                        <td>
+                            @using (Html.BeginForm("CapNhat", "GioHang", FormMethod.Post, new { @class = "d-flex gap-1" }))
+                            {
+                                <input type="hidden" name="id" value="@it.MaSP" />
+                                <input type="hidden" name="maLoaiBia" value="@it.MaLoaiBia" />
+                                <input type="number" name="soLuong" value="@it.SoLuong" min="0" class="form-control form-control-sm" style="width:80px" />
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Cập nhật</button>
+                            }
+                        </td>
+                        <td class="text-end fw-semibold">@string.Format("{0:N0} ₫", it.ThanhTien)</td>
+                        <td>
+                            @using (Html.BeginForm("Xoa", "GioHang", FormMethod.Post))
+                            {
+                                <input type="hidden" name="id" value="@it.MaSP" />
+                                <input type="hidden" name="maLoaiBia" value="@it.MaLoaiBia" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit" title="Xóa"><i class="bi bi-trash"></i></button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <td colspan="3" class="text-end fw-semibold">Tổng cộng (@Model.TongSoLuong cuốn)</td>
+                    <td></td>
+                    <td class="text-end price fs-5">@string.Format("{0:N0} ₫", Model.TongTien)</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-between">
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Home")">Tiếp tục mua</a>
+            @using (Html.BeginForm("XoaHet", "GioHang", FormMethod.Post))
+            {
+                <button class="btn btn-outline-danger" type="submit">Xóa hết giỏ</button>
+            }
+        </div>
+        <a class="btn btn-warning" href="@Url.Action("DatHang", "GioHang")"><i class="bi bi-bag-check"></i> Đặt hàng</a>
+    </div>
+}

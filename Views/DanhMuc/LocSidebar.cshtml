@@ -1,0 +1,12 @@
+@model List<QLSach.Models.DanhMucNode>
+@{ int? chon = ViewBag.MaDMChon; }
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold"><i class="bi bi-funnel"></i> Lọc theo danh mục</div>
+    <div class="card-body p-2 loc-tree">
+        <div class="mb-1"><a class="@(chon == null ? "active" : "")" href="@Url.Action("Index", "Home")">Tất cả sách</a></div>
+        @foreach (var n in Model)
+        {
+            @Html.Partial("_LocItem", n)
+        }
+    </div>
+</div>

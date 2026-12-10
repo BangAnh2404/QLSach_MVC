@@ -1,0 +1,8 @@
+@model QLSach.Models.Cart
+<a class="btn btn-warning btn-sm btn-cart" href="@Url.Action("Index", "GioHang")">
+    <i class="bi bi-cart3"></i> Giỏ hàng
+    @if (Model.TongSoLuong > 0)
+    {
+        <span class="badge rounded-pill bg-danger">@Model.TongSoLuong</span>
+    }
+</a>

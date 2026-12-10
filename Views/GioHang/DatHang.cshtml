@@ -1,0 +1,42 @@
+@model QLSach.Models.Cart
+@{
+    ViewBag.Title = "Xác nhận đặt hàng";
+    var kh = (QLSach.Models.tbl_KhachHang)ViewBag.KhachHang;
+}
+<h1 class="h4 mb-3">Xác nhận đơn hàng</h1>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Sản phẩm</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var it in Model.Items)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@it.TenSP <small class="text-muted">(@it.TenLoaiBia) × @it.SoLuong</small></span>
+                        <span>@string.Format("{0:N0} ₫", it.ThanhTien)</span>
+                    </li>
+                }
+                <li class="list-group-item d-flex justify-content-between fw-bold">
+                    <span>Tổng cộng</span><span class="price">@string.Format("{0:N0} ₫", Model.TongTien)</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Thông tin giao hàng</div>
+            <div class="card-body">
+                @using (Html.BeginForm("DatHang", "GioHang", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <p class="mb-1"><strong>@kh.HoTen</strong></p>
+                    <p class="text-muted small">@kh.DienThoai</p>
+                    <label class="form-label">Địa chỉ giao hàng</label>
+                    <textarea name="diaChiGiao" rows="3" class="form-control mb-3" required>@kh.DiaChi</textarea>
+                    <button type="submit" class="btn btn-warning w-100">Xác nhận đặt hàng</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

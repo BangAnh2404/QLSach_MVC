@@ -1,0 +1,72 @@
+@model QLSach.Models.SanPhamListVM
+@{
+    ViewBag.Title = "Trang chủ";
+    var f = Model.Filter;
+    var sorts = new Dictionary<string, string> {
+        { "", "Mới cập nhật" }, { "ten_az", "Tên A → Z" }, { "ten_za", "Tên Z → A" },
+        { "gia_tang", "Giá tăng dần" }, { "gia_giam", "Giá giảm dần" }
+    };
+    string noImg = Url.Content("~/Content/Images/no-image.svg");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h4 mb-0">@Model.TieuDe</h1>
+        <small class="text-muted">@Model.TotalItems sản phẩm</small>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <label class="small text-muted mb-0">Sắp xếp</label>
+        <select class="form-select form-select-sm w-auto" onchange="location.href = this.value">
+            @foreach (var o in sorts)
+            {
+                <option value="@Url.Action("Index", "Home", f.ToRoute(1, o.Key))" selected="@((f.Sort ?? "") == o.Key)">@o.Value</option>
+            }
+        </select>
+    </div>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-info">Không tìm thấy sách phù hợp. Hãy thử đổi từ khóa hoặc chọn danh mục khác.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var sp in Model.Items)
+        {
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 book-card">
+                    <a href="@Url.Action("Details", "SanPham", new { id = sp.MaSP })">
+                        <img src="@Url.Content("~/Content/Images/" + sp.AnhBia)" class="card-img-top" alt="@sp.TenSP"
+                             onerror="this.onerror = null; this.src = '@noImg'" />
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <div class="book-title mb-1"><a href="@Url.Action("Details", "SanPham", new { id = sp.MaSP })">@sp.TenSP</a></div>
+                        <div class="price mb-2">@string.Format("{0:N0} ₫", sp.GiaBan)</div>
+                        <a class="btn btn-outline-primary btn-sm mt-auto" href="@Url.Action("Details", "SanPham", new { id = sp.MaSP })">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(f.Page <= 1 ? "disabled" : "")">
+                    <a class="page-link" href="@Url.Action("Index", "Home", f.ToRoute(f.Page - 1))">«</a>
+                </li>
+                @for (int p = 1; p <= Model.TotalPages; p++)
+                {
+                    <li class="page-item @(p == f.Page ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("Index", "Home", f.ToRoute(p))">@p</a>
+                    </li>
+                }
+                <li class="page-item @(f.Page >= Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" href="@Url.Action("Index", "Home", f.ToRoute(f.Page + 1))">»</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

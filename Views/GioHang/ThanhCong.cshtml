@@ -1,0 +1,10 @@
+@model QLSach.Models.tbl_HoaDon
+@{ ViewBag.Title = "Đặt hàng thành công"; }
+<div class="card border-0 shadow-sm text-center p-4">
+    <div class="display-4 text-success"><i class="bi bi-check-circle"></i></div>
+    <h1 class="h4">Đặt hàng thành công!</h1>
+    <p class="mb-1">Mã đơn hàng: <strong>#@Model.MaHD</strong> &middot; @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+    <p class="mb-1">Giao đến: @Model.DiaChiGiao</p>
+    <p>Tổng tiền: <span class="price">@string.Format("{0:N0} ₫", Model.TongTien)</span></p>
+    <div><a class="btn btn-primary" href="@Url.Action("Index", "Home")">Tiếp tục mua sắm</a></div>
+</div>
